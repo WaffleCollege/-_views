@@ -14,3 +14,38 @@ htmlcov/
 dist/
 build/
 *.egg-info/
+git add .
+git commit -m "SQLArchemyの導入"
+mkdir flaskr/templates/blogs
+git mv flaskr/templates/blogs.html flaskr/templates/blogs/index.html
+from flask import Blueprint, render_template, request, redirect, url_for, flash # <= ここを追加
+from flaskr import db
+# models.pyのBlogクラスをインポート
+from flaskr.models import Blog
+
+blog_bp = Blueprint('blogs', __name__, url_prefix='/blogs') # <= ここを変更
+
+# 一覧表示
+@blog_bp.route('/')
+def index():
+    blogs = Blog.query.order_by(Blog.created_at.desc()).all()
+    return render_template('blogs/index.html', blogs=blogs) # <= テンプレートパスを変更を追加
+<!DOCTYPE html>
+<html>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css')}}">
+<head>
+</head>
+<body>
+    <header>
+      <h1>ミニブログを作ってみよう</h1>
+    </header>
+    <p><a href="{{ url_for('blogs.create') }}">新規投稿</a></p>
+  <div>
+    <ul>
+      {% for blog in blogs %} <!-- ループさせてそれぞれ要素を取り出す -->
+        <li>タイトル: {{ blog.title }}, 本文: {{ blog.body }}, 投稿者: {{ blog.user_name }}, 投稿日時: {{ blog.created_at }}</li>
+    　{% endfor %}
+    </ul>
+  </div>
+</body>
+</html>
